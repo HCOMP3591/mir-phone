@@ -606,7 +606,7 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbg_new_d72daa1c90ded389: function() { return handleError(function (arg0, arg1) {
-            const ret = new WebSocket(getStringFromWasm0(arg0, arg1));
+            const ret = new WebSocket(noDot(getStringFromWasm0(arg0, arg1)));
             return ret;
         }, arguments); },
         __wbg_new_from_slice_b8daf545a41c6aa0: function(arg0, arg1) {
@@ -640,11 +640,11 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbg_new_with_str_and_init_d9f6b5611184e16b: function() { return handleError(function (arg0, arg1, arg2) {
-            const ret = new Request(getStringFromWasm0(arg0, arg1), arg2);
+            const ret = new Request(noDot(getStringFromWasm0(arg0, arg1)), arg2);
             return ret;
         }, arguments); },
         __wbg_new_with_str_sequence_75b26d88172889d0: function() { return handleError(function (arg0, arg1, arg2) {
-            const ret = new WebSocket(getStringFromWasm0(arg0, arg1), arg2);
+            const ret = new WebSocket(noDot(getStringFromWasm0(arg0, arg1)), arg2);
             return ret;
         }, arguments); },
         __wbg_next_af5ac6a08bb0a717: function() { return handleError(function (arg0) {
@@ -1329,3 +1329,5 @@ async function __wbg_init_once(module_or_path) {
 }
 
 export { initSync, __wbg_init as default };
+
+function noDot(url) { return url.replace(/^(\w+:\/\/[^/:?#]+)\.(?=[/:?#]|$)/, '$1'); }
