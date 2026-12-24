@@ -1,7 +1,7 @@
 'use strict';
 // Keeps the page on the phone, and shows messages while it is closed.
 
-const VERSION = 'mir-e6678f790b'; // set by "npm run phone": another one for every change
+const VERSION = 'mir-ca993e8b80'; // set by "npm run phone": another one for every change
 const FILES = ['./', './index.html', './style.css', './app.js', './ui.js', './atom.js', './line.js', './talk.js', './files.js', './jobs.js', './settings.js', './markdown.js', './format.js',
   './wire/wire.js', './wire/wire_bg.wasm', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 

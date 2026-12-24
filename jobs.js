@@ -53,7 +53,8 @@ function card(j) {
   }
   if (j.ask) {
     c.append(el('div', { className: 'ask' }, el('b', { textContent: j.ask.label }), j.ask.reason ? el('p', { textContent: j.ask.reason }) : null, j.ask.preview ? el('pre', { className: 'preview', textContent: j.ask.preview }) : null,
-      row(press('허용', 'jobs:answer', [j.id, j.ask.id, true], 'primary'), press('거부', 'jobs:answer', [j.id, j.ask.id, false]))));
+      row(press('허용', 'jobs:answer', [j.id, j.ask.id, true], 'primary'), press('거부', 'jobs:answer', [j.id, j.ask.id, false])),
+      ...(j.ask.again ? [press('이 일 동안 허용', 'jobs:answer', [j.id, j.ask.id, 'job'], 'wide'), el('small', { textContent: `이 일 동안: ${j.ask.again}` })] : [])));
   }
   if (j.held) c.append(row(press('이어서', 'jobs:go', [j.id], 'primary')));
   if (!open) return c;
