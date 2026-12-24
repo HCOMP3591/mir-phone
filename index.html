@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' https://*.iroh.link https://*.iroh.link. wss://*.iroh.link wss://*.iroh.link.; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0e14">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MIR">
+<title>MIR</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script src="markdown.js" defer></script>
+<script src="format.js" defer></script>
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<main id="pairing" hidden>
+  <canvas id="sleeping" width="400" height="400" aria-hidden="true"></canvas>
+  <h1>MIR</h1>
+  <p id="p-why" class="bad" hidden></p>
+  <ol id="p-home" hidden>
+    <li>아래 공유 버튼에서 <b>홈 화면에 추가</b></li>
+    <li>홈 화면의 MIR을 열고 코드 입력</li>
+  </ol>
+  <button id="p-keep" type="button" hidden></button>
+  <form id="p-form">
+    <label for="p-code">PC에 나온 코드</label>
+    <input id="p-code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX">
+    <button class="primary">연결</button>
+    <p class="dim">PC의 MIR에서 설정 → 연결 → 내 기기 → 기기 추가</p>
+  </form>
+  <button id="p-here" type="button" class="plain" hidden>홈 화면에 추가하지 않고 쓰기 (알림 없음)</button>
+</main>
+<div id="app" hidden>
+  <aside id="drawer" aria-label="대화 목록">
+    <div class="d-top"><button id="d-new" type="button">새 대화</button><button id="d-jobs" type="button">맡긴 일<span class="count"></span></button></div>
+    <nav id="talks"></nav>
+    <button id="d-settings" type="button">설정</button>
+  </aside>
+  <div id="shade" hidden></div>
+  <div id="stage">
+    <header>
+      <button id="menu" type="button" class="icon" aria-label="대화 목록"><i></i></button>
+      <button id="where" type="button"><b></b><span><i class="dot"></i><em></em></span></button>
+      <button id="fresh" type="button" class="icon" aria-label="새 대화"><i></i></button>
+    </header>
+    <section id="messages" aria-live="polite"></section>
+    <section id="jobs" hidden></section>
+    <form id="composer">
+      <div id="files" hidden></div>
+      <textarea id="input" rows="1" placeholder="메시지" aria-label="할 말" enterkeyhint="enter"></textarea>
+      <div class="c-row">
+        <label class="icon" id="add" aria-label="사진이나 파일"><i></i><input type="file" multiple></label>
+        <button id="hand" type="button">맡기기</button>
+        <button id="stop" type="button" hidden>중지</button>
+        <button id="send" class="primary">전송</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
