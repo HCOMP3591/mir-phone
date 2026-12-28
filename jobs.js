@@ -38,8 +38,8 @@ function head(id, sign, title, state) {
 function card(j) {
   const open = opened.has(j.id), c = el('article', { className: `job ${j.state || 'watch'}${open ? ' open' : ''}` });
   if (j.watch) {
-    c.append(head(j.id, '👁', j.title, j.problem ? '확인 안 됨' : j.value || ''));
-    if (open) c.append(eyeLines(j), row(press('지금 확인', 'watch:look', [j.id]), press('그만 보기', 'watch:stop', [j.id], 'danger')));
+    c.append(head(j.id, j.sign || '👁', j.title, j.problem ? '확인 안 됨' : j.value || ''));
+    if (open) c.append(eyeLines(j), row(press(j.goal ? '지금 하기' : '지금 확인', 'watch:look', [j.id]), press(j.goal ? '그만 챙기기' : '그만 보기', 'watch:stop', [j.id], 'danger')));
     return c;
   }
   const done = j.plan.filter((s) => s.done).length;

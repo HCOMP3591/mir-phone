@@ -43,12 +43,12 @@ class Steps {
       if (this.all.size === 1) for (const s of this.all.values()) s.el.classList.add('open');
     });
   }
-  set(id, label, status, output) {
+  set(id, label, status, output, full) {
     let s = this.all.get(id);
     if (!s) {
       const row = el('button', { type: 'button', className: 'row' }, el('span', { className: 'mark' }), el('span', { className: 'label' }));
-      s = { row, out: el('pre', { className: 'out' }), el: el('div', { className: 'step' }) };
-      s.el.append(row, s.out);
+      s = { row, full: el('pre', { className: 'out full' }), out: el('pre', { className: 'out' }), el: el('div', { className: 'step' }) };
+      s.el.append(row, s.full, s.out);
       row.addEventListener('click', () => s.el.classList.toggle('open'));
       this.all.set(id, s);
       this.list.append(s.el);
@@ -58,6 +58,7 @@ class Steps {
     s.row.querySelector('.mark').textContent = MARK[status] || '•';
     s.row.querySelector('.label').textContent = label;
     if (output) s.out.textContent = output;
+    if (full && s.full.textContent !== full) s.full.textContent = full;
     const list = [...this.all.values()], now = list.findLast((x) => /^(running|ask)$/.test(x.status)) || list.at(-1);
     this.head.className = `head ${now.status}`;
     this.head.querySelector('.mark').textContent = MARK[now.status] || '•';
@@ -95,7 +96,7 @@ function itemBox(it) {
     else if (p.tool) {
       const g = stepsAt(m, m.lastElementChild);
       stepsOf.set(p.tool, g);
-      g.set(p.tool, p.label, p.bad ? 'error' : 'done', p.output);
+      g.set(p.tool, p.label, p.bad ? 'error' : 'done', p.output, p.full);
       if (p.undo) undoButton(p.tool, p.undo);
     }
   }
@@ -150,10 +151,11 @@ export function note(text) {
   keeping(() => { if (l) { endPiece(); l.el.insertBefore(noteBox(text), l.wait); } else box.append(noteBox(text)); });
   changed();
 }
-/** MIR says something by itself. */
-export function say(text) {
+/** MIR says something by itself. acts: buttons under it ({ id, text }). */
+export function say(text, acts = []) {
   if (talk.live) { note(text); return; }
-  keeping(() => box.append(el('div', { className: 'msg mir' }, markdown(text))));
+  const row = acts.length ? el('div', { className: 'choices' }, ...acts.map((a, i) => button(a.text, async () => row.replaceWith(el('span', { className: 'dim', textContent: await line.call('say:act', [a.id]) })), i ? '' : 'primary'))) : null;
+  keeping(() => box.append(el('div', { className: 'msg mir' }, markdown(text), row)));
   changed();
 }
 
@@ -228,7 +230,7 @@ function step(ev) {
     stepsOf.set(ev.id, g);
   }
   keeping(() => {
-    g.set(ev.id, ev.label, ev.status, ev.output);
+    g.set(ev.id, ev.label, ev.status, ev.output, ev.full);
     if (l.asks[ev.id]) { l.asks[ev.id].remove(); delete l.asks[ev.id]; }
     if (ev.status === 'ask') g.el.append(l.asks[ev.id] = askBox(ev));
   });

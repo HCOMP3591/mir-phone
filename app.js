@@ -115,7 +115,7 @@ const heard = {
   convs: (l) => { state.convs = l; draw(); }, settings: (p) => { state.prefs = p; draw(); }, server: (s) => { state.server = s; draw(); }, usage: (u) => { state.usage = u; },
   notice: (t) => toast(t), halted: ({ held }) => chat.note(`모두 멈췄습니다${held ? ` · 맡긴 일 ${held}개는 '이어서'를 누르면 계속합니다` : ''}`),
   reminder: (r) => { const t = `${r.alert ? '⚠️' : '⏰'} ${r.text}`; chat.note(t); toast(t, { ms: 8000 }); },
-  say: ({ text, short, talk, kind }) => { if (!talk || talk === chat.talk.id) { if (kind === 'ask') chat.note(text); else chat.say(text); } else toast((short || text).split('\n')[0], { ms: 8000, tap: () => openTalk(talk) }); }
+  say: ({ text, short, talk, kind, acts }) => { if (!talk || talk === chat.talk.id) { if (kind === 'ask') chat.note(text); else chat.say(text, acts); } else toast((short || text).split('\n')[0], { ms: 8000, tap: () => openTalk(talk) }); }
 };
 function onPush(ch, payload) { if (heard[ch]) heard[ch](payload); }
 /** What the PC asks this phone. */
