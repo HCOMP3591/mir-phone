@@ -9,9 +9,9 @@ const MARK = { ask: '?', running: '…', done: '✓', error: '✗', denied: '⊘
 const box = $('#messages');
 
 export const talk = { id: '', live: null };
-let line = null, changed = () => {};
-/** onChange(): a new talk is shown, or an answer began or ended. */
-export function setup(l, onChange) { line = l; changed = onChange; }
+let line = null, changed = () => {}, readOut = null;
+/** onChange(): a new talk is shown, or an answer began or ended. read(text): says an answer aloud. */
+export function setup(l, onChange, read) { line = l; changed = onChange; readOut = read; }
 
 const nearEnd = () => box.scrollHeight - box.scrollTop - box.clientHeight < 140;
 export function down(force = false) { if (force || nearEnd()) box.scrollTop = box.scrollHeight; }
@@ -100,8 +100,11 @@ function itemBox(it) {
       if (p.undo) undoButton(p.tool, p.undo);
     }
   }
+  const said = it.parts.map((p) => p.text || '').join('\n').trim();
+  if (said && readOut) m.append(el('div', { className: 'meta' }, listenButton(said)));
   return m;
 }
+const listenButton = (said) => button('듣기', () => readOut(said), 'small');
 function moreButton(before) {
   const b = button('이전 대화 더 보기', async () => {
     const v = await line.call('phone:earlier', [before]), from = box.scrollHeight - box.scrollTop;
@@ -331,7 +334,7 @@ function steered(ev) {
 function meta(m, said, r = null) {
   if (!said.trim() && !r) return;
   m.append(el('div', { className: 'meta' }, r && r.by ? el('span', { textContent: `${r.by} · ${(r.ms / 1000).toFixed(1)}초${r.steps > 1 ? ` · ${r.steps}단계` : ''}` }) : null,
-    said.trim() ? button('복사', async (b) => { await navigator.clipboard.writeText(said.trim()); b.textContent = '복사됨'; setTimeout(() => { b.textContent = '복사'; }, 1500); }, 'small') : null));
+    said.trim() ? button('복사', async (b) => { await navigator.clipboard.writeText(said.trim()); b.textContent = '복사됨'; setTimeout(() => { b.textContent = '복사'; }, 1500); }, 'small') : null, said.trim() && readOut ? listenButton(said.trim()) : null));
 }
 /** The answer is over: result says who gave it, error why there is none. */
 function end({ result: r, error, unread = [] }) {
@@ -351,9 +354,9 @@ function end({ result: r, error, unread = [] }) {
 }
 
 // ---------- sending ----------
-/** files: [{ name, data (base64) }]. While MIR works the words go to the answer it is working on. */
-export async function send(text, files) {
-  const args = [text, files, false];
+/** files: [{ name, data (base64) }]. spoken: it was said aloud. While MIR works the words go to the answer it is working on. */
+export async function send(text, files, spoken = false) {
+  const args = [text, files, spoken];
   if (talk.live) {
     const r = await line.call('chat:send', args);
     if (r && r.id) typed.set(r.id, text);

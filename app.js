@@ -5,6 +5,7 @@ import { Atom } from './atom.js';
 import * as chat from './talk.js';
 import * as jobs from './jobs.js';
 import { prepare } from './files.js';
+import * as voice from './voice.js';
 import { atHome, brainLabel, settingsSheet, keepOn, mayAsk, turnOn } from './settings.js';
 
 const KEY = 'mir-phone', store = {
@@ -79,7 +80,8 @@ async function start(me) {
       if (now === 'on' && !state.loaded) load();
     }
   });
-  chat.setup(line, talkChanged);
+  chat.setup(line, talkChanged, voice.read);
+  voice.setup(line, { send: (text) => { show('chat'); chat.send(text, [], true).catch((e) => toast(clean(e))); }, live: () => !!chat.talk.live, prefs: (p) => { state.prefs = p; voice.told(p); draw(); } });
   jobs.setup(line, (asks, atWork) => { Object.assign(state, { asks, atWork }); draw(); });
   line.start();
 }
@@ -93,7 +95,11 @@ async function load() {
   try {
     await Promise.all([
       chat.open(() => (wanted ? line.call('chat:open', [wanted[1]]).catch(() => line.call('chat:current')) : line.call('chat:current'))),
-      line.call('settings:get').then(set('prefs')), line.call('server:get').then(set('server')), line.call('chat:list').then(set('convs')), line.call('jobs:view').then(jobs.show), line.call('chat:usage').then(set('usage')),
+      line.call('settings:get').then((p) => {
+        set('prefs')(p);
+        voice.told(p);
+        if (p.voiceOn && !voice.talking()) line.call('settings:set', [{ voiceOn: false }]).catch(() => {}); // the page was closed in the middle of a talk
+      }), line.call('server:get').then(set('server')), line.call('chat:list').then(set('convs')), line.call('jobs:view').then(jobs.show), line.call('chat:usage').then(set('usage')),
       line.call('phone:hello').then((h) => { Object.assign(state.hello, h); return keepOn(line, state.hello); })
     ]);
     state.loaded = true;
@@ -101,6 +107,7 @@ async function load() {
   draw();
 }
 function leave(why = '') {
+  if (voice.talking()) voice.talk(false).catch(() => {});
   if (state.line) state.line.stop();
   store.set('', null);
   store.set('-draft', null);
@@ -111,8 +118,8 @@ function leave(why = '') {
 
 const again = () => chat.open(() => state.line.call('chat:current')).catch(() => {});
 const heard = {
-  agent: chat.news, jobs: jobs.show, 'chat:changed': again,
-  convs: (l) => { state.convs = l; draw(); }, settings: (p) => { state.prefs = p; draw(); }, server: (s) => { state.server = s; draw(); }, usage: (u) => { state.usage = u; },
+  agent: chat.news, tts: voice.news, jobs: jobs.show, 'chat:changed': again,
+  convs: (l) => { state.convs = l; draw(); }, settings: (p) => { state.prefs = p; voice.told(p); draw(); }, server: (s) => { state.server = s; draw(); }, usage: (u) => { state.usage = u; },
   notice: (t) => toast(t), halted: ({ held }) => chat.note(`모두 멈췄습니다${held ? ` · 맡긴 일 ${held}개는 '이어서'를 누르면 계속합니다` : ''}`),
   reminder: (r) => { const t = `${r.alert ? '⚠️' : '⏰'} ${r.text}`; chat.note(t); toast(t, { ms: 8000 }); },
   say: ({ text, short, talk, kind, acts }) => { if (!talk || talk === chat.talk.id) { if (kind === 'ask') chat.note(text); else chat.say(text, acts); } else toast((short || text).split('\n')[0], { ms: 8000, tap: () => openTalk(talk) }); }
@@ -260,7 +267,18 @@ async function away(run) {
   sending = false;
   draw();
 }
-$('#composer').addEventListener('submit', (e) => { e.preventDefault(); away(chat.send); });
+$('#composer').addEventListener('submit', (e) => { e.preventDefault(); away((text, list) => chat.send(text, list)); });
+const aloud = (run) => async (e) => {
+  const b = e.currentTarget;
+  if (!state.loaded || !state.line || state.line.state !== 'on') return;
+  if (!state.hello.voice) { toast(state.hello.voice === false ? 'PC의 MIR에서 음성을 한 번 켜서 먼저 설치해 주세요.' : 'PC의 MIR을 새 버전으로 바꿔 주세요.'); return; }
+  b.disabled = true;
+  try { await run(); } catch (x) { toast(clean(x), { ms: 7000 }); }
+  b.disabled = false;
+};
+$('#sound').addEventListener('click', aloud(() => voice.hearing(!state.prefs.speak)));
+$('#mic').addEventListener('click', aloud(() => voice.talk(!voice.talking())));
+$('#aloud-end').addEventListener('click', () => voice.talk(false).catch(() => {}));
 $('#stop').addEventListener('click', () => state.line.call('chat:stop').catch((e) => toast(clean(e))));
 $('#hand').addEventListener('click', () => away(async (text, list) => {
   if (!text) throw new Error('맡길 일을 적어 주세요.');

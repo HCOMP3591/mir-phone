@@ -118,6 +118,10 @@ figure { margin: 10px 0; } figure img, figure video { display: block; max-width:
 #input { display: block; border: 0; background: none; padding: 6px 8px; resize: none; max-height: 32vh; overflow-y: auto; line-height: 1.45; } #input:focus-visible { outline: none; }
 .c-row { display: flex; align-items: center; gap: 8px; } #add { cursor: pointer; margin-right: auto; border-radius: 12px; color: var(--dim); } #add input { position: absolute; width: 1px; height: 1px; opacity: 0; } #files { padding: 0 6px 4px; } #send { min-width: 76px; }
 
+#add { margin-right: 0; } #mic { margin-right: auto; } #sound, #mic { border-radius: 12px; color: var(--dim); } #sound svg, #mic svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#sound[aria-pressed=true], #mic[aria-pressed=true] { color: var(--accent); background: rgba(79,209,197,.16); } #sound[aria-pressed=true] .off, #sound[aria-pressed=false] .on { display: none; }
+#aloud { display: flex; align-items: center; gap: 10px; padding: 2px 4px 8px; } #aloud .what { flex: 1; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; text-align: left; } #aloud canvas { flex: none; width: 48px; height: 48px; } #aloud span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* handed-over work */
 #jobs .none { max-width: 300px; margin: 26vh auto 0; text-align: center; color: var(--dim); }
 .job { max-width: 760px; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 14px; background: rgba(0,0,0,.22); overflow: hidden; } .job > :not(.j-head, .ask) { margin-left: 14px; margin-right: 14px; } .job > :last-child:not(.j-head, .ask) { margin-bottom: 14px; }
